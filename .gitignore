@@ -1,0 +1,13 @@
+# secrets – never upload passwords
+.streamlit/secrets.toml
+
+# files created while the app runs
+library.db
+fine_receipt_*.txt
+books_report.csv
+
+# Python cache
+__pycache__/
+*.pyc
+.venv/
+venv/

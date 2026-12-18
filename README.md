@@ -70,6 +70,46 @@ Then click **Load Sample Data** on the dashboard to add 10 books, 5 members and 
 
 ---
 
+## 🌐 Web Version (Streamlit)
+
+`streamlit_app.py` is a web version of the same app. It uses the same `database.py` and `chatbot.py`,
+so the database and LibBot work the same way. It has a dashboard, books, members, issue/return, reports
+and the LibBot chat.
+
+### Run it on your computer
+```bash
+pip install -r requirements.txt
+streamlit run streamlit_app.py
+```
+The app opens at http://localhost:8501. Log in with `admin123`.
+
+### Put it online for free (Streamlit Community Cloud)
+1. Push this repository to GitHub, including `requirements.txt` and the `.streamlit/` folder.
+2. Go to **https://share.streamlit.io**, sign in with GitHub and click **Create app**.
+3. Choose the repository `Library-Management-System`, branch `main` and main file `streamlit_app.py`.
+4. Open **Advanced settings → Secrets** and paste:
+   ```toml
+   ADMIN_PASSWORD = "choose-your-own-password"
+   ```
+5. Click **Deploy**. You get a public link like `https://<your-app>.streamlit.app`.
+
+> ⚠️ **About saving data online:** without MySQL, the online app keeps its data in a SQLite file.
+> Streamlit Cloud **wipes that file whenever the app restarts or goes to sleep**, so the data is only
+> good for a demo. Click *Load Sample Data* to fill it again.
+> To keep data permanently, connect a free hosted MySQL database (for example Aiven or TiDB Cloud)
+> by adding this to the Secrets (see `.streamlit/secrets.toml.example`):
+> ```toml
+> [mysql]
+> host = "your-mysql-host"
+> port = 3306
+> user = "your_user"
+> password = "your_password"
+> database = "library_db"
+> ```
+> Anyone who knows the admin password can change the data, so set your own `ADMIN_PASSWORD`.
+
+---
+
 ## 🐬 Using MySQL (recommended for the school submission)
 
 1. Install and start **MySQL Server**.
@@ -115,10 +155,15 @@ It does not need the internet or an API key.
 
 ```
 Library-Management-System/
-├── main.py                  # GUI (Tkinter): login, dashboard, books, members, issue/return, reports, chat
+├── main.py                  # Desktop GUI (Tkinter): login, dashboard, books, members, issue/return, reports, chat
+├── streamlit_app.py         # Web version (Streamlit), same features in the browser
 ├── database.py              # All database work (MySQL, with SQLite fallback)
 ├── chatbot.py               # LibBot – understands commands and calls database.py
 ├── library_management.py    # Older text-menu version of the project (optional)
+├── requirements.txt         # Python packages for the web version
+├── .streamlit/
+│   ├── config.toml          # Web app colour theme
+│   └── secrets.toml.example # Example secrets (admin password, MySQL)
 ├── screenshots/             # Images used in this README
 └── README.md
 ```
@@ -162,7 +207,7 @@ user-defined functions · classes · text and CSV file handling · exception han
 
 ## 🔮 Future Scope
 
-- A web version (Flask / Streamlit) so students can search for books online
+- A student login on the web version so students can search for and reserve books
 - Barcode or QR scanning for faster issue and return
 - SMS or e-mail reminders before the due date
 - An AI language model for LibBot, with Hindi support

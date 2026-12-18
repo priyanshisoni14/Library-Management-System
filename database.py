@@ -68,23 +68,29 @@ def to_date(value):
 
 
 class LibraryDB:
-    def __init__(self):
+    def __init__(self, host=DB_HOST, user=DB_USER, password=DB_PASSWORD,
+                 database=DB_NAME, port=3306):
+        """The arguments let the web version (streamlit_app.py) pass in
+        MySQL settings from Streamlit secrets; the desktop app uses the
+        defaults from the CONFIGURATION section above."""
         self.mode = None
         self.error = ""
         if HAVE_MYSQL:
             try:
                 self.con = mysql.connector.connect(
-                    host=DB_HOST, user=DB_USER, password=DB_PASSWORD)
+                    host=host, user=user, password=password, port=int(port))
                 cur = self.con.cursor()
-                cur.execute("CREATE DATABASE IF NOT EXISTS " + DB_NAME)
-                cur.execute("USE " + DB_NAME)
+                cur.execute("CREATE DATABASE IF NOT EXISTS " + database)
+                cur.execute("USE " + database)
                 self.mode = "MySQL"
             except mysql.connector.Error as e:
                 self.error = str(e)
         else:
             self.error = "mysql-connector-python is not installed"
         if self.mode is None:
-            self.con = sqlite3.connect(SQLITE_FILE)
+            # check_same_thread=False: Streamlit may use the connection
+            # from different threads (the desktop app is unaffected)
+            self.con = sqlite3.connect(SQLITE_FILE, check_same_thread=False)
             self.mode = "SQLite"
         self.cur = self.con.cursor()
         for sql in TABLES:
